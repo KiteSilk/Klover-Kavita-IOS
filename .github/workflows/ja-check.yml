@@ -1,0 +1,63 @@
+name: ja-check
+
+on:
+  push:
+    branches: [ja-ci]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-shots:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project Klover.xcodeproj -scheme Klover \
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+            -derivedDataPath build/DD build 2>&1 | tee build.log | tail -5
+
+      - name: Boot simulator and install
+        run: |
+          xcrun simctl boot "iPhone 18 Pro" || true
+          xcrun simctl bootstatus "iPhone 18 Pro" -b
+          xcrun simctl install booted build/DD/Build/Products/Debug-iphonesimulator/Klover_Kavita.app
+
+      - name: Screenshots in Japanese
+        run: |
+          mkdir -p shots
+          BID=com.AnRomanianGuy.FOSS.Clover
+          shot() {
+            name=$1; shift
+            xcrun simctl terminate booted $BID || true
+            sleep 1
+            xcrun simctl launch booted $BID -AppleLanguages "(ja)" -AppleLocale ja_JP "$@" || true
+            sleep 7
+            xcrun simctl io booted screenshot "shots/$name.png" || true
+          }
+          shot 1-login
+          shot 2-home -kloverDemo
+          shot 3-library -kloverDemo -kloverTab library
+          shot 4-wanttoread -kloverDemo -kloverTab wantToRead
+          shot 5-downloads -kloverDemo -kloverTab downloads
+          shot 6-settings -kloverDemo -kloverTab settings
+          ls -la shots
+
+      - name: Publish results to ja-shots branch
+        if: always()
+        run: |
+          mkdir -p pub
+          cp shots/*.png pub/ 2>/dev/null || true
+          tail -100 build.log > pub/build-log-tail.txt 2>/dev/null || true
+          ls -la pub
+          cd pub
+          git init -b ja-shots .
+          git config user.name "ja-ci"
+          git config user.email "ja-ci@localhost"
+          git add -A
+          git commit -m "ja-check results"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin ja-shots

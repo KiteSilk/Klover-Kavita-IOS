@@ -1,0 +1,47 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(echo *)",
+      "Bash(printf *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(diff *)",
+      "Bash(date *)",
+      "Bash(ps *)",
+      "Bash(sleep *)",
+      "Bash(chmod *)",
+      "Bash(base64 *)",
+      "Bash(md5sum *)",
+      "Bash(jq *)",
+      "Bash(bash *)",
+      "Bash(timeout *)",
+      "Bash(nohup *)",
+      "Bash(python3 *)",
+      "Bash(pip *)",
+      "Bash(node *)",
+      "Bash(npx *)",
+      "Bash(npm *)",
+      "Bash(curl *)",
+      "Bash(ffmpeg *)",
+      "Bash(ffprobe *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git *)"
+    ],
+    "additionalDirectories": [
+      "/home/hatch/workspace/agent-shared"
+    ]
+  }
+}
