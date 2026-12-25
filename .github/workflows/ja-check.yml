@@ -2,7 +2,7 @@ name: ja-check
 
 on:
   push:
-    branches: [ja-ci]
+    branches: [ja-ci-m26]
 
 permissions:
   contents: write
