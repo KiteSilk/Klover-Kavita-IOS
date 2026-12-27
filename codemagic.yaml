@@ -1,0 +1,62 @@
+workflows:
+  ja-shots:
+    name: JA screenshots
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: 27.1
+    scripts:
+      - name: Show toolchain
+        script: |
+          xcodebuild -version
+          ls /Applications | grep -i xcode || true
+      - name: Pick simulator device
+        script: |
+          UDID=$(python3 - <<'PY'
+          import json, subprocess
+          out = subprocess.check_output(['xcrun','simctl','list','devices','available','-j'])
+          data = json.loads(out)
+          best = None
+          for runtime, devs in data.get('devices', {}).items():
+              if 'iOS' not in runtime:
+                  continue
+              for d in devs:
+                  if d.get('isAvailable') and d.get('name','').startswith('iPhone'):
+                      best = d['udid']
+          print(best or '')
+          PY
+          )
+          if [ -z "$UDID" ]; then echo "No iPhone simulator found"; exit 1; fi
+          echo "UDID=$UDID" >> $CM_ENV
+          echo "Using simulator $UDID"
+      - name: Build for simulator
+        script: |
+          set -o pipefail
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcodebuild -project Klover.xcodeproj -scheme Klover \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/DD build 2>&1 | tee build.log | tail -5
+      - name: Screenshots in Japanese
+        script: |
+          mkdir -p shots
+          xcrun simctl install "$UDID" build/DD/Build/Products/Debug-iphonesimulator/Klover_Kavita.app
+          BID=com.AnRomanianGuy.FOSS.Clover
+          shot() {
+            name=$1; shift
+            xcrun simctl terminate "$UDID" $BID || true
+            sleep 1
+            xcrun simctl launch "$UDID" $BID -AppleLanguages "(ja)" -AppleLocale ja_JP "$@" || true
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "shots/$name.png" || true
+          }
+          shot 1-login
+          shot 2-home -kloverDemo
+          shot 3-library -kloverDemo -kloverTab library
+          shot 4-wanttoread -kloverDemo -kloverTab wantToRead
+          shot 5-downloads -kloverDemo -kloverTab downloads
+          shot 6-settings -kloverDemo -kloverTab settings
+          ls -la shots
+    artifacts:
+      - shots/*.png
+      - build.log
