@@ -8,6 +8,9 @@ struct SettingsView: View {
     }
 
     @State private var page = Page.account
+    // CI-only hooks (screenshots): not part of any PR diff
+    @State private var ciScroll = ScrollPosition()
+    @State private var ciAbout = false
 
     var body: some View {
         NavigationStack {
@@ -29,6 +32,22 @@ struct SettingsView: View {
                 }
             }
             .tabBarScroll()
+            .scrollPosition($ciScroll)
+            .navigationDestination(isPresented: $ciAbout) { AboutView() }
+            .task {
+                let args = ProcessInfo.processInfo.arguments
+                if let idx = args.firstIndex(of: "-kloverSettings"), idx + 1 < args.count,
+                   let p = Page(rawValue: args[idx + 1]) { page = p }
+                if args.contains("-kloverCovers") {
+                    page = .appearance
+                    try? await Task.sleep(for: .seconds(2))
+                    ciScroll.scrollTo(id: "ci-covers", anchor: .top)
+                }
+                if args.contains("-kloverAbout") {
+                    try? await Task.sleep(for: .seconds(1))
+                    ciAbout = true
+                }
+            }
             .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -31,6 +31,15 @@ struct RootView: View {
             // one frame of the splash is always seen, so what the launch screen showed hands over cleanly
             try? await Task.sleep(for: .milliseconds(150))
             minimumShown = true
+            // CI-only hook (not part of the translation PR): auto sign-in to the demo library for screenshots
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-kloverDemo") {
+                try? await Task.sleep(for: .seconds(1))
+                try? await model.signIn(server: DemoLibrary.host, username: DemoLibrary.username, password: DemoLibrary.password)
+                if let idx = args.firstIndex(of: "-kloverTab"), idx + 1 < args.count, let tab = AppTab(rawValue: args[idx + 1]) {
+                    model.tab = tab
+                }
+            }
         }
     }
 }
