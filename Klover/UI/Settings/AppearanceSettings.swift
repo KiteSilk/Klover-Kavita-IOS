@@ -26,6 +26,7 @@ struct AppearanceSettings: View {
             SwitchRow(title: "Progress on covers", hint: "A thin bar under each cover you have started", isOn: $s.v.showProgress)
             ChoiceRow(title: "Grid spacing", selection: $s.v.gridSpacing, segmented: true)
             SwitchRow(title: "Made-up covers for text pages", hint: "Use a made-up cover with the title instead of a page from the book or PDF.", isOn: $s.v.textCoverPlaceholder)
+                .id("ci-covers")
             SwitchRow(title: "Made-up covers for manga pages", hint: "Use a made-up cover with the title instead of a black and white page of manga panels. A real cover from MangaDex comes first when it has one.", isOn: $s.v.mangaPageCovers)
             SwitchRow(title: "Details under covers", hint: "The line under a title: library, number of new chapters…", isOn: $s.v.showSubtitles)
             ChoiceRow(title: "Sort by", selection: $s.v.librarySort)
