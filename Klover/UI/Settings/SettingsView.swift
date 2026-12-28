@@ -14,6 +14,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             Form {
                 Section {
                     Picker("Settings", selection: $page) {
@@ -42,6 +43,23 @@ struct SettingsView: View {
                     page = .appearance
                     try? await Task.sleep(for: .seconds(2))
                     ciScroll.scrollTo(id: "ci-covers", anchor: .top)
+                    proxy.scrollTo("ci-covers", anchor: .top)
+                    try? await Task.sleep(for: .seconds(2))
+                    proxy.scrollTo("ci-covers", anchor: .top)
+                }
+                if args.contains("-kloverHome") {
+                    page = .appearance
+                    try? await Task.sleep(for: .seconds(2))
+                    proxy.scrollTo("ci-home", anchor: .top)
+                    try? await Task.sleep(for: .seconds(2))
+                    proxy.scrollTo("ci-home", anchor: .top)
+                }
+                if args.contains("-kloverReaderMid") {
+                    page = .reader
+                    try? await Task.sleep(for: .seconds(2))
+                    proxy.scrollTo("ci-pagecolor", anchor: .top)
+                    try? await Task.sleep(for: .seconds(2))
+                    proxy.scrollTo("ci-pagecolor", anchor: .top)
                 }
                 if args.contains("-kloverAbout") {
                     try? await Task.sleep(for: .seconds(1))
@@ -53,6 +71,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
                 }
+            }
             }
         }
     }

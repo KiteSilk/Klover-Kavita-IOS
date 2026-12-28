@@ -35,6 +35,7 @@ struct AppearanceSettings: View {
         }
         Section("Home") {
             Toggle("Continue reading", isOn: $s.v.homeContinue)
+                .id("ci-home")
             Toggle("Recently updated", isOn: $s.v.homeUpdated)
             Toggle("Recently added", isOn: $s.v.homeAdded)
             Toggle("Reading stats", isOn: $s.v.homeStats)

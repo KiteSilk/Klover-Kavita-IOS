@@ -4,6 +4,8 @@ struct AboutView: View {
     @Environment(AppModel.self) private var app
     @State private var report = false
     @State private var kavitaVersion = ""
+    // CI-only hook (screenshots): not part of any PR diff
+    @State private var ciScroll = ScrollPosition()
 
     var body: some View {
         let accuracy = overallProfile(app.services.accuracy.data.outcomes)
@@ -47,6 +49,7 @@ struct AboutView: View {
 
             Section("On this device") {
                 LabeledContent("Downloads") { Text(ByteCountFormatter.string(fromByteCount: app.downloads.totalBytes, countStyle: .file)).foregroundStyle(.secondary) }
+                    .id("ci-storage")
                 LabeledContent("Image cache") { Text(ByteCountFormatter.string(fromByteCount: Int64(ImagePipeline.shared.diskUsage), countStyle: .file)).foregroundStyle(.secondary) }
             }
 
@@ -79,6 +82,13 @@ struct AboutView: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 Text(verbatim: "© 2026 AnRomanianGuy")
                     .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .scrollPosition($ciScroll)
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("-kloverAboutStorage") {
+                try? await Task.sleep(for: .seconds(2))
+                ciScroll.scrollTo(id: "ci-storage", anchor: .top)
             }
         }
         .navigationTitle("About")

@@ -151,6 +151,7 @@ struct BookThemeRows: View {
 
     var body: some View {
         ChoiceRow(title: "Page colour", selection: $values.bookTheme)
+            .id("ci-pagecolor")
         if values.bookTheme == .custom {
             ColorPicker("Background", selection: color(\.bookCustomBackground), supportsOpacity: false)
             ColorPicker("Text", selection: color(\.bookCustomText), supportsOpacity: false)

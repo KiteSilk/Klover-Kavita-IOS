@@ -66,8 +66,10 @@ workflows:
           shotlong 6-settings -kloverDemo -kloverTab settings
           shotlong 7-appearance -kloverDemo -kloverTab settings -kloverSettings Appearance
           shotlong 8-covers -kloverDemo -kloverTab settings -kloverCovers
-          shotlong 9-reader -kloverDemo -kloverTab settings -kloverSettings Reader
-          shotlong 10-about -kloverDemo -kloverTab settings -kloverAbout
+          shotlong 9-home-section -kloverDemo -kloverTab settings -kloverHome
+          shotlong 10-reader -kloverDemo -kloverTab settings -kloverSettings Reader
+          shotlong 11-reader-mid -kloverDemo -kloverTab settings -kloverReaderMid
+          shotlong 12-about -kloverDemo -kloverTab settings -kloverAbout -kloverAboutStorage
           ls -la shots
     artifacts:
       - shots/*.png
